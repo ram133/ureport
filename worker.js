@@ -1,3 +1,8 @@
+const esc = (s) => String(s ?? "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;");
+
 export default {
   async fetch(request, env) {
     if (request.method !== "POST") return new Response("iReport/uReport Active");
@@ -27,12 +32,14 @@ export default {
     }
 
     const msg = update.message;
-    if (!msg || !msg.text) return new Response("OK");
+    if (!msg) return new Response("OK");
+
+    const rawText = (msg.text || msg.caption || "").trim();
+    if (!rawText) return new Response("OK");
 
     const chatId = msg.chat.id;
     const userId = msg.from.id.toString();
     const userName = msg.from.first_name || "Citizen";
-    const text = msg.text.trim();
 
     const getRank = (u) => {
       if (u.reports >= 20 && u.score >= 30) return "🥇 Verified Bureau";
@@ -41,16 +48,36 @@ export default {
       return "🥉 Rookie Reporter";
     };
 
-    if (text.startsWith("/status")) {
-      const user = JSON.parse(await env.IREPORT_KV.get(`user:${userId}`) || `{"reports":0,"score":0,"name":"${userName}"}`);
-      await sendMsg(env.BOT_TOKEN, chatId, `📊 *${user.name}*\nRank: ${getRank(user)}\nReports Filed: ${user.reports}\nCommunity Score: ${user.score}`);
+    if (/^\/(start|help)(@\w+)?\b/i.test(rawText)) {
+      await sendMsg(
+        env.BOT_TOKEN,
+        chatId,
+        `📡 <b>Welcome to uReport / iReport</b>\n\n` +
+        `Submit breaking news and eyewitness dispatches:\n` +
+        `• <code>/ureport Your headline or link</code>\n` +
+        `• <code>/ireport Breaking alert or link</code>\n` +
+        `• <code>/status</code> — View your press rank &amp; score`
+      );
       return new Response("OK");
     }
 
-    if (text.startsWith("/ireport") || text.startsWith("/ureport")) {
-      const reportBody = text.replace(/^\/(i|u)report\s*/i, "");
+    if (/^\/status(@\w+)?\b/i.test(rawText)) {
+      const user = JSON.parse(await env.IREPORT_KV.get(`user:${userId}`) || `{"reports":0,"score":0,"name":"${userName}"}`);
+      await sendMsg(
+        env.BOT_TOKEN,
+        chatId,
+        `📊 <b>${esc(user.name)}</b>\nRank: ${getRank(user)}\nReports Filed: ${user.reports}\nCommunity Score: ${user.score}`
+      );
+      return new Response("OK");
+    }
+
+    const reportMatch = rawText.match(/^\/(i|u)report(@\w+)?(?:\s+([\s\S]+))?$/i);
+    if (reportMatch) {
+      const tag = reportMatch[1].toLowerCase() === "i" ? "iREPORT" : "uREPORT";
+      const reportBody = (reportMatch[3] || "").trim();
+
       if (!reportBody) {
-        await sendMsg(env.BOT_TOKEN, chatId, "Usage: `/ireport [Your headline, link, or breaking news]`");
+        await sendMsg(env.BOT_TOKEN, chatId, `Usage: <code>/${tag.toLowerCase()} Your headline, link, or breaking news</code>`);
         return new Response("OK");
       }
 
@@ -60,8 +87,11 @@ export default {
       user.name = userName;
       await env.IREPORT_KV.put(userKey, JSON.stringify(user));
 
-      const tag = text.toLowerCase().startsWith("/ireport") ? "iREPORT" : "uREPORT";
-      const postText = `🚨 *${tag} DISPATCH*\n👤 *${userName}* (${getRank(user)})\n📈 Reports: ${user.reports} | Score: ${user.score}\n\n${reportBody}`;
+      const postText =
+        `🚨 <b>${tag} DISPATCH</b>\n` +
+        `👤 <b>${esc(userName)}</b> (${getRank(user)})\n` +
+        `📈 Reports: ${user.reports} | Score: ${user.score}\n\n` +
+        `${esc(reportBody)}`;
 
       const keyboard = {
         inline_keyboard: [[
@@ -78,13 +108,14 @@ export default {
 };
 
 async function sendMsg(token, chatId, text, replyMarkup = null) {
-  const payload = { chat_id: chatId, text, parse_mode: "Markdown" };
+  const payload = { chat_id: chatId, text, parse_mode: "HTML" };
   if (replyMarkup) payload.reply_markup = replyMarkup;
-  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   });
+  if (!res.ok) console.error("Telegram sendMessage failed:", await res.text());
 }
 
 async function answerCb(token, cbId, text) {
