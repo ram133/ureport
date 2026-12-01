@@ -1,0 +1,7 @@
+name = "ureport"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "IREPORT_KV"
+id = "ec84a663a21a4305bcfa98b8d0412a46"
