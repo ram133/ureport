@@ -1,3 +1,5 @@
+// https://ram133.github.io/
+// File: ureport/worker.js
 const esc = (s) => String(s ?? "")
   .replace(/&/g, "&amp;")
   .replace(/</g, "&lt;")
@@ -10,14 +12,23 @@ export default {
 
     if (update.callback_query) {
       const cb = update.callback_query;
-      const [action, authorId, msgId] = cb.data.split(":");
+      const parts = String(cb.data || "").split(":");
+      const action = parts[0];
+      const authorId = parts[1] || cb.from.id.toString();
+      const msgId = parts[2] || (cb.message ? String(cb.message.message_id) : "0");
       const voterId = cb.from.id.toString();
 
-      if (voterId === authorId) return answerCb(env.BOT_TOKEN, cb.id, "You cannot vote on your own report.");
+      if (action !== "up" && action !== "down") {
+        await answerCb(env.BOT_TOKEN, cb.id, "Unknown vote action.");
+        return new Response("OK");
+      }
 
       const voteKey = `vote:${msgId}:${voterId}`;
       const existingVote = await env.IREPORT_KV.get(voteKey);
-      if (existingVote === action) return answerCb(env.BOT_TOKEN, cb.id, "Vote already recorded.");
+      if (existingVote === action) {
+        await answerCb(env.BOT_TOKEN, cb.id, "Vote already recorded.");
+        return new Response("OK");
+      }
 
       await env.IREPORT_KV.put(voteKey, action);
       const userKey = `user:${authorId}`;
@@ -27,7 +38,17 @@ export default {
       if (action === "down") user.score -= existingVote ? 2 : 1;
 
       await env.IREPORT_KV.put(userKey, JSON.stringify(user));
-      await answerCb(env.BOT_TOKEN, cb.id, `Voted ${action.toUpperCase()}! Author credibility: ${user.score}`);
+
+      if (cb.message && cb.message.text) {
+        const currentText = cb.message.text;
+        const updatedText = /Score:\s*-?\d+/i.test(currentText)
+          ? currentText.replace(/Score:\s*-?\d+/i, `Score: ${user.score}`)
+          : `${currentText}\n\nScore: ${user.score}`;
+
+        await editMsg(env.BOT_TOKEN, cb.message.chat.id, cb.message.message_id, updatedText, cb.message.reply_markup);
+      }
+
+      await answerCb(env.BOT_TOKEN, cb.id, `Voted ${action.toUpperCase()}! Author score: ${user.score}`);
       return new Response("OK");
     }
 
@@ -116,6 +137,17 @@ async function sendMsg(token, chatId, text, replyMarkup = null) {
     body: JSON.stringify(payload)
   });
   if (!res.ok) console.error("Telegram sendMessage failed:", await res.text());
+}
+
+async function editMsg(token, chatId, messageId, text, replyMarkup = null) {
+  const payload = { chat_id: chatId, message_id: messageId, text };
+  if (replyMarkup) payload.reply_markup = replyMarkup;
+  const res = await fetch(`https://api.telegram.org/bot${token}/editMessageText`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) console.error("Telegram editMessageText failed:", await res.text());
 }
 
 async function answerCb(token, cbId, text) {
