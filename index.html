@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>uReport / iReport — Citizen Dispatch Hub</title>
+  <title>uReport / iReport — Citizen Dispatch Hub | Guammen Bot</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -160,6 +160,8 @@
       color: var(--muted);
       font-size: 0.88rem;
     }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
     .hidden { display: none; }
   </style>
 </head>
@@ -169,7 +171,7 @@
       <div class="top-bar">
         <div>
           <h1>📡 uReport / iReport Hub</h1>
-          <p class="sub">Synced with Cloudflare Worker &amp; Telegram Bot • Free Community Dispatch &amp; Credibility Score</p>
+          <p class="sub">Synced with Cloudflare Worker & Guammen Telegram Bot • Free Community Dispatch & Credibility Score</p>
         </div>
         <div id="activeReporterPill" class="badge">Guest Reporter</div>
       </div>
@@ -189,8 +191,8 @@
       <div>
         <!-- /start Menu & Live Feed -->
         <section id="panel-start" class="card tab-panel">
-          <h2>Bot Menu &amp; Live Dispatches</h2>
-          <p class="sub">Use the same commands on the web hub or in Telegram:</p>
+          <h2>Bot Menu & Live Dispatches</h2>
+          <p class="sub">Use the same commands on the web hub or in the Guammen Telegram bot:</p>
           <div class="row">
             <button class="secondary" onclick="switchTab('ureport')">File /ureport</button>
             <button class="secondary" onclick="switchTab('ireport')">File /ireport</button>
@@ -206,7 +208,7 @@
           <h2 id="reportFormTitle">Submit /ureport Dispatch</h2>
           <label for="reportTag">Dispatch Type</label>
           <select id="reportTag" onchange="syncReportTitle()">
-            <option value="uREPORT">/ureport — Community &amp; Eyewitness Dispatch</option>
+            <option value="uREPORT">/ureport — Community & Eyewitness Dispatch</option>
             <option value="iREPORT">/ireport — Breaking Alert or Urgent Update</option>
           </select>
 
@@ -226,7 +228,7 @@
 
         <!-- /status Lookup -->
         <section id="panel-status" class="card tab-panel hidden">
-          <h2>/status — Press Rank &amp; Score Lookup</h2>
+          <h2>/status — Press Rank & Score Lookup</h2>
           <label for="statusIdInput">Reporter ID (from Sign Up or Telegram ID)</label>
           <input id="statusIdInput" type="text" placeholder="e.g. web_ray_... or Telegram user ID" />
           <div class="row">
@@ -270,16 +272,17 @@
 
         <div class="card">
           <h2>Bot Commands</h2>
-          <div class="cmd-box">/start — Show menu &amp; commands</div>
-          <div class="cmd-box">/ureport &lt;text&gt; — File community report</div>
-          <div class="cmd-box">/ireport &lt;text&gt; — File breaking alert</div>
-          <div class="cmd-box">/status — Check rank &amp; score</div>
+          <div class="cmd-box">/start — Show menu & commands</div>
+          <div class="cmd-box">/ureport <text> — File community report</div>
+          <div class="cmd-box">/ireport <text> — File breaking alert</div>
+          <div class="cmd-box">/status — Check rank & score</div>
         </div>
       </aside>
     </div>
   </main>
 
   <footer>
+    Guammen Bot • <a href="https://ram133.github.io/ureport/privacy.html">Privacy Policy</a><br>
     Clifford Ray Hackett • crh2509@icloud.com • 671-IKNOWME
   </footer>
 
@@ -456,10 +459,10 @@
 
     function escapeHtml(s) {
       return String(s ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
     }
 
     async function loadFeed() {
