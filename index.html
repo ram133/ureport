@@ -114,6 +114,17 @@
       cursor: pointer;
       font-size: 0.85rem;
     }
+    a.telegram-btn {
+      display: inline-block;
+      background: #229ED9;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    a.telegram-btn:hover { background: #1a8bc7; }
     .cmd-box {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -194,6 +205,7 @@
           <h2>Bot Menu & Live Dispatches</h2>
           <p class="sub">Use the same commands on the web hub or in the Guammen Telegram bot:</p>
           <div class="row">
+            <a class="telegram-btn" href="https://t.me/guammenbot" target="_blank" rel="noopener">Open Guammen Bot on Telegram</a>
             <button class="secondary" onclick="switchTab('ureport')">File /ureport</button>
             <button class="secondary" onclick="switchTab('ireport')">File /ireport</button>
             <button class="secondary" onclick="switchTab('status')">Check /status</button>
@@ -282,7 +294,7 @@
   </main>
 
   <footer>
-    Guammen Bot • <a href="https://ram133.github.io/ureport/privacy.html">Privacy Policy</a><br>
+    <a href="https://t.me/guammenbot" target="_blank" rel="noopener">Guammen Bot</a> • <a href="https://ram133.github.io/ureport/privacy.html">Privacy Policy</a><br>
     Clifford Ray Hackett • crh2509@icloud.com • 671-IKNOWME
   </footer>
 
