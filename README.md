@@ -2,7 +2,10 @@
 
 Part of the **ram133** free-tier digital tools, web apps, and automation ecosystem (digital products and resources only).
 
-- **GitHub Pages:** `https://ram133.github.io/ureport/`
+Community dispatch hub for Guam youth and citizens, powered by the **Guammen** Telegram bot.
+
+- **Live Hub:** https://ram133.github.io/ureport/
+- **Privacy Policy (for Guammen bot):** https://ram133.github.io/ureport/privacy.html
 - **Directory & Tools:** [GetPay](https://ram133.github.io/getpay/) | [Tech Wikipedia](https://ram133.github.io/twikit/i.html) | [RayGift](https://ram133.github.io/raygift/)
 - **Payments:** PayPal (`crh2509@icloud.com`) and Signal MobileCoin (`+1-671-456-6963` · `Iknowme.08`)
 
