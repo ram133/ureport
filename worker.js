@@ -1,9 +1,52 @@
 // https://ram133.github.io/
 // File: ureport/worker.js
 const esc = (s) => String(s ?? "")
-  .replace(/&/g, "&amp;")
-  .replace(/</g, "&lt;")
-  .replace(/>/g, "&gt;");
+  .replace(/&/g, "&")
+  .replace(/</g, "<")
+  .replace(/>/g, ">");
+
+const QUIZZES = [
+  {
+    q: "What is the capital of Guam?",
+    options: ["Hagåtña", "Tamuning", "Dededo", "Agat"],
+    correct: 0,
+    explain: "Hagåtña is the capital of Guam."
+  },
+  {
+    q: "Which ocean surrounds Guam?",
+    options: ["Atlantic", "Pacific", "Indian", "Arctic"],
+    correct: 1,
+    explain: "Guam is in the western Pacific Ocean."
+  },
+  {
+    q: "What is a traditional Chamorro word for thank you?",
+    options: ["Si Yu'os Ma'ase", "Hafa Adai", "Buenas", "Adios"],
+    correct: 0,
+    explain: "Si Yu'os Ma'ase means thank you in Chamorro."
+  },
+  {
+    q: "Guam is a territory of which country?",
+    options: ["Japan", "Philippines", "United States", "Australia"],
+    correct: 2,
+    explain: "Guam is an unincorporated territory of the United States."
+  },
+  {
+    q: "What is the largest village on Guam by population?",
+    options: ["Tamuning", "Dededo", "Yigo", "Mangilao"],
+    correct: 1,
+    explain: "Dededo is the most populous village on Guam."
+  }
+];
+
+const FACTS = [
+  "Guam is the largest and southernmost island in the Mariana Islands.",
+  "The indigenous people of Guam are the Chamorro.",
+  "Guam's motto is 'Where America's Day Begins' because of its location.",
+  "The latte stone is a traditional Chamorro architectural feature.",
+  "Guam has a tropical marine climate with a rainy season and a dry season.",
+  "Two Lovers Point (Puntan Dos Amantes) is a famous lookout with a romantic legend.",
+  "The University of Guam is the only four-year university on the island."
+];
 
 export default {
   async fetch(request, env) {
@@ -12,7 +55,29 @@ export default {
 
     if (update.callback_query) {
       const cb = update.callback_query;
-      const parts = String(cb.data || "").split(":");
+      const data = String(cb.data || "");
+
+      if (data.startsWith("quiz:")) {
+        const parts = data.split(":");
+        const quizIndex = parseInt(parts[1], 10);
+        const choice = parseInt(parts[2], 10);
+        const quiz = QUIZZES[quizIndex];
+        if (!quiz) {
+          await answerCb(env.BOT_TOKEN, cb.id, "Quiz expired.");
+          return new Response("OK");
+        }
+        const isCorrect = choice === quiz.correct;
+        const feedback = isCorrect
+          ? `✅ Correct! ${quiz.explain}`
+          : `❌ Not quite. The answer is ${quiz.options[quiz.correct]}. ${quiz.explain}`;
+        await answerCb(env.BOT_TOKEN, cb.id, isCorrect ? "Correct!" : "Try again next time!");
+        if (cb.message) {
+          await editMsg(env.BOT_TOKEN, cb.message.chat.id, cb.message.message_id, feedback);
+        }
+        return new Response("OK");
+      }
+
+      const parts = data.split(":");
       const action = parts[0];
       const authorId = parts[1] || cb.from.id.toString();
       const msgId = parts[2] || (cb.message ? String(cb.message.message_id) : "0");
@@ -77,7 +142,10 @@ export default {
         `Submit breaking news and eyewitness dispatches:\n` +
         `• <code>/ureport Your headline or link</code>\n` +
         `• <code>/ireport Breaking alert or link</code>\n` +
-        `• <code>/status</code> — View your press rank &amp; score`
+        `• <code>/status</code> — View your press rank & score\n\n` +
+        `<b>Learn more about Guam:</b>\n` +
+        `• <code>/quiz</code> — Quick educational question\n` +
+        `• <code>/fact</code> — Interesting Guam fact`
       );
       return new Response("OK");
     }
@@ -89,6 +157,24 @@ export default {
         chatId,
         `📊 <b>${esc(user.name)}</b>\nRank: ${getRank(user)}\nReports Filed: ${user.reports}\nCommunity Score: ${user.score}`
       );
+      return new Response("OK");
+    }
+
+    if (/^\/quiz(@\w+)?\b/i.test(rawText)) {
+      const quizIndex = Math.floor(Math.random() * QUIZZES.length);
+      const quiz = QUIZZES[quizIndex];
+      const keyboard = {
+        inline_keyboard: quiz.options.map((opt, i) => [
+          { text: opt, callback_data: `quiz:${quizIndex}:${i}` }
+        ])
+      };
+      await sendMsg(env.BOT_TOKEN, chatId, `<b>Quiz:</b> ${esc(quiz.q)}`, keyboard);
+      return new Response("OK");
+    }
+
+    if (/^\/fact(@\w+)?\b/i.test(rawText)) {
+      const fact = FACTS[Math.floor(Math.random() * FACTS.length)];
+      await sendMsg(env.BOT_TOKEN, chatId, `💡 <b>Guam Fact</b>\n\n${esc(fact)}`);
       return new Response("OK");
     }
 
@@ -140,7 +226,7 @@ async function sendMsg(token, chatId, text, replyMarkup = null) {
 }
 
 async function editMsg(token, chatId, messageId, text, replyMarkup = null) {
-  const payload = { chat_id: chatId, message_id: messageId, text };
+  const payload = { chat_id: chatId, message_id: messageId, text, parse_mode: "HTML" };
   if (replyMarkup) payload.reply_markup = replyMarkup;
   const res = await fetch(`https://api.telegram.org/bot${token}/editMessageText`, {
     method: "POST",
