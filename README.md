@@ -14,7 +14,10 @@ Community dispatch hub for Guam youth and citizens, powered by the **Guammen** T
 - `/status` — View your rank and score
 - `/quiz` — Quick educational multiple-choice question about Guam
 - `/fact` — Random interesting Guam fact
+- `/hub` or `/live` — Get the link to the live web page
 - `/help` — Show available commands
+
+The bot now links back to the live hub from `/start`, `/status`, and after every report.
 
 Educational features are optional, age-appropriate, and focused on local knowledge.
 
