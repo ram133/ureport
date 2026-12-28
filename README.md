@@ -9,5 +9,14 @@ Community dispatch hub for Guam youth and citizens, powered by the **Guammen** T
 - **Directory & Tools:** [GetPay](https://ram133.github.io/getpay/) | [Tech Wikipedia](https://ram133.github.io/twikit/i.html) | [RayGift](https://ram133.github.io/raygift/)
 - **Payments:** PayPal (`crh2509@icloud.com`) and Signal MobileCoin (`+1-671-456-6963` · `Iknowme.08`)
 
+### Bot Commands
+- `/ureport` or `/ireport` — Submit a community report
+- `/status` — View your rank and score
+- `/quiz` — Quick educational multiple-choice question about Guam
+- `/fact` — Random interesting Guam fact
+- `/help` — Show available commands
+
+Educational features are optional, age-appropriate, and focused on local knowledge.
+
 ---
 Clifford Ray Hackett · crh2509@icloud.com · 671-IKNOWME
