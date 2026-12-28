@@ -299,7 +299,7 @@
   </footer>
 
   <script>
-    const WORKER_URL = "https://ureport.3659745.workers.dev";
+    const WORKER_URL = "https://guammenbot.3659745.workers.dev";
     const PROFILE_KEY = "ureport_reporter_profile";
 
     function getProfile() {
@@ -471,10 +471,11 @@
 
     function escapeHtml(s) {
       return String(s ?? "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     async function loadFeed() {
