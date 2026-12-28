@@ -5,6 +5,8 @@ const esc = (s) => String(s ?? "")
   .replace(/</g, "<")
   .replace(/>/g, ">");
 
+const LIVE_HUB = "https://ram133.github.io/ureport/";
+
 const QUIZZES = [
   {
     q: "What is the capital of Guam?",
@@ -145,7 +147,17 @@ export default {
         `• <code>/status</code> — View your press rank & score\n\n` +
         `<b>Learn more about Guam:</b>\n` +
         `• <code>/quiz</code> — Quick educational question\n` +
-        `• <code>/fact</code> — Interesting Guam fact`
+        `• <code>/fact</code> — Interesting Guam fact\n\n` +
+        `<b>Live Hub:</b> <a href="${LIVE_HUB}">Open the web page</a>`
+      );
+      return new Response("OK");
+    }
+
+    if (/^\/(hub|live|web)(@\w+)?\b/i.test(rawText)) {
+      await sendMsg(
+        env.BOT_TOKEN,
+        chatId,
+        `🌐 <b>Live uReport Hub</b>\n\nView the full feed, ranks, and tools here:\n<a href="${LIVE_HUB}">${LIVE_HUB}</a>`
       );
       return new Response("OK");
     }
@@ -155,7 +167,7 @@ export default {
       await sendMsg(
         env.BOT_TOKEN,
         chatId,
-        `📊 <b>${esc(user.name)}</b>\nRank: ${getRank(user)}\nReports Filed: ${user.reports}\nCommunity Score: ${user.score}`
+        `📊 <b>${esc(user.name)}</b>\nRank: ${getRank(user)}\nReports Filed: ${user.reports}\nCommunity Score: ${user.score}\n\n<a href="${LIVE_HUB}">View on live hub</a>`
       );
       return new Response("OK");
     }
@@ -198,7 +210,8 @@ export default {
         `🚨 <b>${tag} DISPATCH</b>\n` +
         `👤 <b>${esc(userName)}</b> (${getRank(user)})\n` +
         `📈 Reports: ${user.reports} | Score: ${user.score}\n\n` +
-        `${esc(reportBody)}`;
+        `${esc(reportBody)}\n\n` +
+        `<a href="${LIVE_HUB}">See it on the live hub</a>`;
 
       const keyboard = {
         inline_keyboard: [[
